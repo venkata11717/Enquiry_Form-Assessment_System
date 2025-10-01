@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
+            <h2 class="text-center text-primary fw-bold mb-4">
+                <i class="bi bi-clipboard-check"></i> Assessment Form
+            </h2>
+
+            <!-- ✅ Success/Error Messages -->
+            {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'assessment_create' %}">
+                {% csrf_token %}
+
+                <!-- Section: Basic Details -->
+                <div class="card mb-4 border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-light fw-bold">Basic Details</div>
+                    <div class="card-body row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Trainee Name</label>
+                            <input type="text" name="trainee_name" class="form-control" placeholder="Enter trainee name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Domain</label>
+                            <input type="text" name="domain" class="form-control" placeholder="Enter domain" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Assessor Name</label>
+                            <input type="text" name="assessor_name" class="form-control" placeholder="Enter assessor name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Assessment Date</label>
+                            <input type="date" name="assessment_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-12">
+                            <textarea name="topics" class="form-control" rows="3" placeholder="Topics" required></textarea>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Assessment Number</label>
+                            <select name="assessment_number" class="form-select" required>
+                                <option value="">-- Select Assessment --</option>
+                                <option value="1">Assessment 1</option>
+                                <option value="2">Assessment 2</option>
+                                <option value="3">Assessment 3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 1 -->
+                <div class="card mb-4 border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-light fw-bold">Section 1: Technical Skills</div>
+                    <div class="card-body">
+                        <input type="number" name="technical_skills" min="0" max="5" class="form-control" placeholder="Score (0-5)" required>
+                    </div>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="card mb-4 border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-light fw-bold">Section 2: Problem Solving</div>
+                    <div class="card-body row g-3">
+                        <div class="col-md-6">
+                            <input type="number" name="analytical_skills" min="0" max="5" class="form-control" placeholder="Analytical Skills (0-5)" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="number" name="troubleshooting" min="0" max="5" class="form-control" placeholder="Troubleshooting (0-5)" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3 -->
+                <div class="card mb-4 border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-light fw-bold">Section 3: Communication & Collaboration</div>
+                    <div class="card-body row g-3">
+                        <div class="col-md-4">
+                            <input type="number" name="verbal_communication" min="0" max="5" class="form-control" placeholder="Verbal (0-5)" required>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" name="written_communication" min="0" max="5" class="form-control" placeholder="Written (0-5)" required>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" name="collaboration" min="0" max="5" class="form-control" placeholder="Collaboration (0-5)" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4 -->
+                <div class="card mb-4 border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-light fw-bold">Section 4: Professionalism</div>
+                    <div class="card-body row g-3">
+                        <div class="col-md-6">
+                            <input type="number" name="time_management" min="0" max="5" class="form-control" placeholder="Time Management (0-5)" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="number" name="work_ethic" min="0" max="5" class="form-control" placeholder="Work Ethic (0-5)" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5 -->
+                <div class="card mb-4 border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-light fw-bold">Section 5: Overall Performance</div>
+                    <div class="card-body">
+                        <textarea name="strengths" class="form-control mb-3" rows="3" placeholder="Strengths"></textarea>
+                        <textarea name="areas_for_improvement" class="form-control mb-3" rows="3" placeholder="Areas for Improvement"></textarea>
+                        <textarea name="remarks" class="form-control mb-3" rows="3" placeholder="Remarks"></textarea>
+                    </div>
+                </div>
+
+                <!-- Submit + Cancel Buttons -->
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="submit" class="btn btn-lg btn-success px-5 rounded-pill shadow-sm">
+                        <i class="bi bi-send"></i> Submit
+                    </button>
+                    <a href="{% url 'assessment_list' %}" class="btn btn-lg btn-outline-danger px-5 rounded-pill shadow-sm">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons (if not already included) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}

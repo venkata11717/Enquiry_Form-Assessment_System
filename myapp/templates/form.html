@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BICS Global Internship Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eff4ed;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(12, 2, 2, 0.1);
+    }
+
+    .mb-3 {
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="email"], input[type="url"],
+    input[type="file"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .multiselect {
+      position: relative;
+    }
+
+    .selectBox {
+      position: relative;
+      cursor: pointer;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .checkboxes {
+      display: none;
+      position: absolute;
+      background: white;
+      border: 1px solid #ccc;
+      border-top: none;
+      z-index: 1;
+      max-height: 200px;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .checkboxes label {
+      display: block;
+      padding: 5px 10px;
+    }
+
+    .checkboxes label:hover {
+      background-color: #f0f0f0;
+    }
+
+    .selected-values {
+      margin-top: 5px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .text-danger {
+      color: red;
+    }
+
+    .text-end {
+      text-align: right;
+      margin-bottom: 15px;
+    }
+
+    .text-end a {
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid #007bff;
+      border-radius: 5px;
+      color: #042e5b9c;
+      transition: 0.3s;
+    }
+
+    .text-end a:hover {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .preview-img {
+      max-width: 150px;
+      margin-top: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      display: none;
+    }
+
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #218838;
+    }
+
+    .messages {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    .messages li {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="text-end">
+    <!-- Optional admin login -->
+    <!-- <a href="{% url 'login' %}">Admin Login</a> -->
+  </div>
+
+  <h2 style="background-color: orange; color: darkblue; padding: 15px; border-radius: 8px;">
+    BICS Global Internship Form
+  </h2>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% for field in form %}
+      {% if field.name not in 'bonafide passport_photo area_of_interest how_did_you_hear' %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}">
+            {{ field.label }} {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+          </label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <div class="mb-3">
+      <label>Area of Interest <span class="text-danger">*</span></label>
+      <div class="multiselect">
+        <div class="selectBox" onclick="toggleCheckboxes('area')">Select Area(s)</div>
+        <div id="checkboxes-area" class="checkboxes">
+          {% for option in area_options %}
+            <label>
+              <input type="checkbox" name="area_of_interest" value="{{ option }}" {% if option in selected_areas %}checked{% endif %}>
+              {{ option }}
+            </label>
+          {% endfor %}
+        </div>
+        <div class="selected-values" id="selected-area">{{ selected_areas|join:', ' }}</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="id_how_did_you_hear">How did you hear about us? <span class="text-danger">*</span></label>
+      {{ form.how_did_you_hear }}
+      {% if form.how_did_you_hear.errors %}
+        <div class="text-danger small">{{ form.how_did_you_hear.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_passport_photo">Upload Student Photo (JPG/PNG, Max 5MB): <span class="text-danger">*</span></label>
+      <input type="file" id="id_passport_photo" name="passport_photo" accept=".jpg,.jpeg,.png" onchange="previewPhoto(event)">
+      {% if form.passport_photo.errors %}
+        <div class="text-danger small">{{ form.passport_photo.errors }}</div>
+      {% endif %}
+      <img id="photo-preview" class="preview-img" />
+    </div>
+
+    <div class="mb-3">
+      <label for="id_bonafide">Upload Bonafide Document (PDF/DOC/PNG, Max 5MB): <span class="text-danger">*</span></label>
+      <input type="file" id="id_bonafide" name="bonafide" accept=".pdf,.doc,.docx">
+      {% if form.bonafide.errors %}
+        <div class="text-danger small">{{ form.bonafide.errors }}</div>
+      {% endif %}
+    </div>
+
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<script>
+  let expandedArea = false;
+
+  function toggleCheckboxes(type) {
+    const checkboxes = document.getElementById(`checkboxes-${type}`);
+    expandedArea = !expandedArea;
+    checkboxes.style.display = expandedArea ? "block" : "none";
+  }
+
+  document.querySelectorAll('#checkboxes-area input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const selected = Array.from(document.querySelectorAll('#checkboxes-area input:checked'))
+        .map(c => c.value);
+      document.getElementById('selected-area').innerText = selected.join(', ');
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.multiselect')) {
+      document.getElementById('checkboxes-area').style.display = 'none';
+      expandedArea = false;
+    }
+  });
+
+  function previewPhoto(event) {
+    const file = event.target.files[0];
+    if (file && file.size <= 5 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById('photo-preview');
+        img.src = e.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    } else {
+      alert("Photo must be JPG/PNG and less than 5MB.");
+      event.target.value = '';
+      document.getElementById('photo-preview').style.display = 'none';
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center mb-4">
+        <i class="bi bi-pencil-square text-primary fs-2 me-2"></i>
+        <h2 class="fw-bold text-primary mb-0">Edit/view Assessment</h2>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Personal Details Section -->
+                <h5 class="text-secondary mb-3">
+                    <i class="bi bi-person-lines-fill me-2"></i> Personal Details
+                </h5>
+                <div class="row g-3 mb-4">
+                    {% for field in form %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field|add_class:"form-control" }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                <!-- Marks Section -->
+                <h5 class="text-secondary mb-3">
+                    <i class="bi bi-file-text me-2"></i> Marks
+                </h5>
+
+                {{ formset.management_form }}
+
+                {% for f in formset %}
+                    <div class="row g-3 p-3 mb-3 border rounded shadow-sm bg-white">
+                        {% for field in f.visible_fields %}
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                {{ field|add_class:"form-control" }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        {% for hidden in f.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <!-- Action Buttons (only Save and Back) -->
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save2 me-1"></i> Save Changes
+                    </button>
+                    <a href="{% url 'assessment_list' %}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left-circle me-1"></i> Back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f1f3f5;
+    }
+    h5.text-secondary i {
+        color: #0d6efd;
+    }
+    .form-control:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        border-color: #0d6efd;
+    }
+</style>
+{% endblock %}
